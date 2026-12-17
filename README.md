@@ -1,70 +1,48 @@
-# Flask Guestbook App 
+# Flask Guestbook
 
-A simple guestbook web application built with Flask, styled with CSS, and deployed using Docker, GitHub Actions, and Render.
+A guestbook web app: visitors leave messages, and an admin can delete them. Every push to `master` publishes a new Docker image and tells Render to redeploy.
 
-##  Features
-- Submit messages with names
-- View messages with timestamps
-- Delete individual messages
-- Simple UI styling with CSS
-- Fully containerized with Docker
-- Automatically deployed to Render on code push
+**Built with:** Flask, SQLite, Docker, GitHub Actions, Render
 
----
+## Features
 
-##  Problems Faced & Solutions
+- Leave a name and a message
+- See all messages, newest first
+- Admin login to delete messages
 
-### 1. **Flask Version Error**
-**Problem:** `ModuleNotFoundError` or version incompatibility during build.  
-**Solution:** Specified `Flask==2.3.3` in `requirements.txt`.
-
-### 2. **404 Not Found on Render**
-**Problem:** Homepage gave a 404 error.  
-**Cause:** Route was defined after `if __name__ == "__main__":`.  
-**Solution:** Moved route definitions above the `if __name__ == "__main__"` block.
-
-### 3. **Message Not Showing**
-**Problem:** Message content was not displaying.  
-**Solution:** HTML was using `{{ msg.message }}` instead of `{{ msg.content }}`.
-
-### 4. **Docker Port Conflict**
-**Problem:** `Bind for 0.0.0.0:5000 failed: port is already allocated`.  
-**Solution:** Stopped other Docker containers using `docker ps` + `docker stop`.
-
-### 5. **Database Errors**
-**Problem:** Render wouldn’t persist database.  
-**Solution:** Used `/tmp/guestbook.db` for compatibility with Render.
-
-### 6. **Double Rendering of Messages**
-**Problem:** Messages were showing twice on the page.  
-**Solution:** Fixed duplicate rendering in `index.html` by avoiding multiple render blocks and cleaning template.
-
-### 7. **Docker Build Failures**
-**Problem:** Couldn’t fetch packages due to DNS failure.  
-**Solution:** Restarted Docker, fixed internet configuration.
-
-### 8. **Automatic Deployment**
-**Problem:** Had to manually deploy via Render dashboard.  
-**Solution:** Integrated GitHub Actions with Render Deploy Hook for CI/CD.
-
-### 9. **Automatic Deployment Faliure**
-**Problem** automatic deployment failed.
-**Solution** Replaced "main" with "master" as origin 
----
-
-##  Tech Stack
-
-- **Flask**
-- **SQLite**
-- **Docker**
-- **GitHub Actions**
-- **Render**
-
----
-
-## 🛠 Setup
+## Run it
 
 ```bash
-# Run locally
-docker build -t flask-guestbook-app .
-docker run -p 5000:5000 flask-guestbook-app
+docker build -t flask-guestbook .
+docker run -p 5000:5000 flask-guestbook
+```
+
+Then open `http://localhost:5000`.
+
+## Pipeline
+
+| Workflow | Does |
+|---|---|
+| [`docker-build.yml`](.github/workflows/docker-build.yml) | Builds the image and pushes it to Docker Hub |
+| [`deploy.yml`](.github/workflows/deploy.yml) | Calls a Render deploy hook |
+
+## Problems I solved
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Home page gave a 404 on Render | Routes were defined after the app had started | Moved them above the start line |
+| Messages were blank | The page asked for `msg.message`, but the field is `msg.content` | Used the right name |
+| Database failed on Render | The app couldn't write to its folder | Moved the database to `/tmp` |
+| Deploys never started | The workflow watched `main`, but the branch is `master` | Corrected the branch name |
+
+## Known limits
+
+This is a learning project, not ready for real users.
+
+- The admin login and session key are written in the code. They should be secrets.
+- Messages are in `/tmp`, so they are lost when the server restarts.
+- It runs Flask's development server with debug mode on.
+
+---
+
+Built by **Chibuzor Ossai**, DevOps and cloud engineer · [chibuzorossai.top](https://chibuzorossai.top) · [LinkedIn](https://www.linkedin.com/in/ossai-chibuzor-0859451ba) · ossaichibuzoralex@gmail.com
